@@ -172,9 +172,8 @@ OOD results are always reported separately, never merged into the
 python3 generate_dataset.py     # writes data/documents.jsonl + data/rendered/*.html
 python3 generate_ood.py         # writes data/ood_documents.jsonl (16 OOD docs)
 python3 eval.py                 # one-command eval table (smoke test, see limits)
-python3 -m unittest discover -s tests -v   # 245 tests: 245 pass in the full
-                                # local tree; skips in a public
-                                # clone (Kaggle zip/notebook guards skip by design)
+python3 -m unittest discover -s tests -v   # 259 tests: 259 pass (2 skipped in
+                                # local/public clones by Kaggle zip guard)
 ```
 
 Stdlib-only Python 3.10+ for the three commands above. No

@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Pramaan — verification-first document AI safety gate for Patram Innovision Track 3. Zero silent errors target.">
+<meta name="theme-color" content="#050507">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pramaan — Verification-First Safety Gate for Hospital Paperwork">
+<meta property="og:description" content="Patram 1.5 reads. Pramaan decides what is safe to show. 95.5% coverage, 0/308 observed silent critical errors on main (1/85 OOD named). Zero-GPU CLI + live browser tester.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Pramaan — Verification-First Document AI Safety Gate">
+<meta name="twitter:description" content="Refusing to trust confidence: 1.0. Proof-carrying verification, blind second read, and non-leaking trilingual warnings.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='16' height='16' fill='%235b7cff'/%3E%3Crect x='16' width='16' height='16' fill='%238b5cf6'/%3E%3Crect y='16' width='16' height='16' fill='%23f43f5e'/%3E%3Crect x='16' y='16' width='16' height='16' fill='%23f59e0b'/%3E%3C/svg%3E">
 <title>Pramaan — Verification-First Safety Gate for Hospital Paperwork</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1270,6 +1278,22 @@ html[data-theme="light"] .proof-cell::after {
   .bar-fill { transform: scaleX(1) !important; }
 }
 
+#app, #architecture, #ablation, #developers { scroll-margin-top: 72px; }
+.scroll-progress {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 2px;
+  width: 0%;
+  background: linear-gradient(90deg, var(--c-indigo), var(--c-violet), var(--c-pink), var(--c-amber));
+  pointer-events: none;
+  z-index: 45;
+  transition: width 0.08s linear;
+}
+html[data-theme="dark"] ::-webkit-scrollbar { width: 9px; height: 9px; }
+html[data-theme="dark"] ::-webkit-scrollbar-track { background: #08080b; }
+html[data-theme="dark"] ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border: 2px solid #08080b; }
+html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.28); }
 .audit-list { margin: 8px 0 0; padding: 0; list-style: none; font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); }
 .audit-list li { padding: 4px 0; border-bottom: 1px dashed var(--line); }
 .audit-list li.ok { color: var(--ok-ink); }
@@ -1304,6 +1328,7 @@ html[data-theme="light"] .proof-cell::after {
       <a class="btn primary sm" href="#app" data-jump="judge">Test your paper</a>
     </div>
   </div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 </header>
 
 <div class="shell" id="top">
@@ -1468,6 +1493,7 @@ html[data-theme="light"] .proof-cell::after {
               <span>100% local in-browser preview · live verification results</span>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn sm" id="jpCopyJsonBtn">Copy JSON</button>
               <button type="button" class="btn sm" id="jpDownloadBtn">Download JSON</button>
               <button type="button" class="btn sm" id="jpCopyCliBtn">Copy CLI cmd</button>
             </div>
@@ -2411,6 +2437,8 @@ $("#jpAutoOcrBtn").addEventListener("click", async () => {
     pb.style.width = "100%";
     st.textContent = "Done — OCR + live verification complete.";
   } catch (err) {
+    pw.style.display = "none";
+    pb.style.width = "0%";
     st.textContent = err.message;
   } finally {
     btn.disabled = false;
@@ -2493,6 +2521,33 @@ $$("[data-copy-id]").forEach(btn => btn.addEventListener("click", () => {
     });
   }, { threshold: 0.16 });
   items.forEach(el => io.observe(el));
+})();
+
+/* Copy Verified JSON button in Test Your Paper workbench */
+$("#jpCopyJsonBtn")?.addEventListener("click", () => {
+  const data = jpLast || verifyDocObject(jpBuild());
+  navigator.clipboard?.writeText(JSON.stringify(data, null, 2)).then(() => {
+    const b = $("#jpCopyJsonBtn");
+    b.textContent = "Copied!";
+    setTimeout(() => b.textContent = "Copy JSON", 1400);
+  });
+});
+
+/* Top reading / scroll progress bar */
+(function initScrollProgress(){
+  const bar = $("#scrollProgress");
+  if (!bar) return;
+  let ticking = false;
+  const update = () => {
+    const doc = document.documentElement;
+    const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+    bar.style.width = Math.min(100, Math.max(0, (window.scrollY / max) * 100)).toFixed(2) + "%";
+    ticking = false;
+  };
+  window.addEventListener("scroll", () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  update();
 })();
 
 /* Initial boot */
